@@ -1,43 +1,136 @@
+
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Three stopwatches</title>
+<title>Three Stopwatches</title>
+
 <style>
-body{margin:0;padding:16px;background:#000;color:#fff;font-family:-apple-system,sans-serif;text-align:center}
-div{padding:20px 0;border-bottom:1px solid #fff}
-p{margin:0 0 12px;font-size:40px;font-family:Menlo,monospace}
-button{font-size:18px;width:120px;padding:10px;margin:0 5px;border:1px solid #fff;border-radius:0;background:#000;color:#fff;-webkit-appearance:none;touch-action:manipulation}
-button.main{background:#fff;color:#000}
+body {
+  margin: 0;
+  padding: 16px;
+  background: #000;
+  color: #fff;
+  font-family: -apple-system, sans-serif;
+  text-align: center;
+}
+
+div {
+  padding: 20px 0;
+  border-bottom: 1px solid #fff;
+}
+
+h2 {
+  margin: 0 0 15px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 3px;
+}
+
+p {
+  margin: 0 0 12px;
+  font-size: 40px;
+  font-family: Menlo, monospace;
+}
+
+button {
+  font-size: 18px;
+  width: 120px;
+  padding: 10px;
+  margin: 0 5px;
+  border: 1px solid #fff;
+  border-radius: 0;
+  background: #000;
+  color: #fff;
+  -webkit-appearance: none;
+  touch-action: manipulation;
+}
+
+button.main {
+  background: #fff;
+  color: #000;
+}
 </style>
 </head>
+
 <body>
+
 <script>
-function two(n){return (n<10?'0':'')+n}
-function make(i){
-  var key='sw'+i, s={total:0,start:0};
-  try{s=JSON.parse(localStorage.getItem(key))||s}catch(e){}
-  var box=document.createElement('div');
-  box.innerHTML='<p></p><button class="main"></button><button>Reset</button>';
+function two(n) {
+  return (n < 10 ? '0' : '') + n;
+}
+
+function make(i, name) {
+  var key = 'sw' + i;
+  var s = {total: 0, start: 0};
+
+  try {
+    s = JSON.parse(localStorage.getItem(key)) || s;
+  } catch(e) {}
+
+  var box = document.createElement('div');
+
+  box.innerHTML =
+    '<h2>' + name + '</h2>' +
+    '<p></p>' +
+    '<button class="main"></button>' +
+    '<button>Reset</button>';
+
   document.body.appendChild(box);
-  var out=box.querySelector('p'), b=box.querySelectorAll('button');
-  function elapsed(){return s.total+(s.start?Date.now()-s.start:0)}
-  function draw(){
-    var t=Math.floor(elapsed()/100);
-    out.textContent=two(Math.floor(t/36000))+':'+two(Math.floor(t/600)%60)+':'+two(Math.floor(t/10)%60)+'.'+t%10;
-    b[0].textContent=s.start?'Pause':'Start';
+
+  var out = box.querySelector('p');
+  var b = box.querySelectorAll('button');
+
+  function elapsed() {
+    return s.total + (s.start ? Date.now() - s.start : 0);
   }
-  function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch(e){}draw()}
-  b[0].onclick=function(){
-    if(s.start){s.total=elapsed();s.start=0}else{s.start=Date.now()}
+
+  function draw() {
+    var t = Math.floor(elapsed() / 100);
+
+    out.textContent =
+      two(Math.floor(t / 36000)) + ':' +
+      two(Math.floor(t / 600) % 60) + ':' +
+      two(Math.floor(t / 10) % 60) + '.' +
+      t % 10;
+
+    b[0].textContent = s.start ? 'Pause' : 'Start';
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(key, JSON.stringify(s));
+    } catch(e) {}
+    draw();
+  }
+
+  b[0].onclick = function() {
+    if (s.start) {
+      s.total = elapsed();
+      s.start = 0;
+    } else {
+      s.start = Date.now();
+    }
     save();
   };
-  b[1].onclick=function(){s={total:0,start:0};save()};
-  setInterval(function(){if(s.start)draw()},100);
+
+  b[1].onclick = function() {
+    s = {total: 0, start: 0};
+    save();
+  };
+
+  setInterval(function() {
+    if (s.start) draw();
+  }, 100);
+
   draw();
 }
-for(var i=1;i<=3;i++)make(i);
+
+make(1, 'STUDY');
+make(2, 'BREAK');
+make(3, 'MISCELLANEOUS');
 </script>
+
 </body>
 </html>
