@@ -16,7 +16,7 @@ body {
   text-align: center;
 }
 
-div {
+.timer {
   padding: 20px 0;
   border-bottom: 1px solid #fff;
 }
@@ -51,86 +51,155 @@ button.main {
   background: #fff;
   color: #000;
 }
+
+button:disabled {
+  opacity: 0.4;
+}
 </style>
 </head>
 
 <body>
 
-<script>
+<div id="timers"></div>
+
+<script type="module">
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+  getDatabase,
+  ref,
+  onValue,
+  set
+}
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAhz_0ZXQnHRHOQ0ZdFhGKNKC29XfhfU4I",
+  authDomain: "stopwatch-2893d.firebaseapp.com",
+  databaseURL: "https://stopwatch-2893d-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "stopwatch-2893d",
+  storageBucket: "stopwatch-2893d.firebasestorage.app",
+  messagingSenderId: "56847756721",
+  appId: "1:56847756721:web:b89499a7295265b2d7e190"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const names = ["STUDY", "BREAK", "MISCELLANEOUS"];
+const states = {};
+const ready = {};
+
 function two(n) {
-  return (n < 10 ? '0' : '') + n;
+  return (n < 10 ? "0" : "") + n;
+}
+
+function elapsed(s) {
+  return s.total + (s.startedAt
+    ? Date.now() - s.startedAt
+    : 0);
 }
 
 function make(i, name) {
-  var key = 'sw' + i;
-  var s = {total: 0, start: 0};
+  const box = document.createElement("div");
+  box.className = "timer";
 
-  try {
-    s = JSON.parse(localStorage.getItem(key)) || s;
-  } catch(e) {}
+  box.innerHTML = `
+    <h2>${name}</h2>
+    <p>00:00:00.0</p>
+    <button class="main" disabled>Start</button>
+    <button disabled>Reset</button>
+  `;
 
-  var box = document.createElement('div');
+  document.getElementById("timers").appendChild(box);
 
-  box.innerHTML =
-    '<h2>' + name + '</h2>' +
-    '<p></p>' +
-    '<button class="main"></button>' +
-    '<button>Reset</button>';
-
-  document.body.appendChild(box);
-
-  var out = box.querySelector('p');
-  var b = box.querySelectorAll('button');
-
-  function elapsed() {
-    return s.total + (s.start ? Date.now() - s.start : 0);
-  }
+  const output = box.querySelector("p");
+  const buttons = box.querySelectorAll("button");
 
   function draw() {
-    var t = Math.floor(elapsed() / 100);
+    if (!ready[i]) return;
 
-    out.textContent =
-      two(Math.floor(t / 36000)) + ':' +
-      two(Math.floor(t / 600) % 60) + ':' +
-      two(Math.floor(t / 10) % 60) + '.' +
-      t % 10;
+    const s = states[i];
+    const t = Math.floor(elapsed(s) / 100);
 
-    b[0].textContent = s.start ? 'Pause' : 'Start';
+    output.textContent =
+      two(Math.floor(t / 36000)) + ":" +
+      two(Math.floor(t / 600) % 60) + ":" +
+      two(Math.floor(t / 10) % 60) + "." +
+      (t % 10);
+
+    buttons[0].textContent =
+      s.startedAt ? "Pause" : "Start";
   }
 
-  function save() {
-    try {
-      localStorage.setItem(key, JSON.stringify(s));
-    } catch(e) {}
-    draw();
+  function save(next) {
+    set(ref(db, "stopwatches/" + i), next)
+      .catch(error => {
+        alert("Could not save stopwatch. Check your internet connection and database rules.");
+        console.error(error);
+      });
   }
 
-  b[0].onclick = function() {
-    if (s.start) {
-      s.total = elapsed();
-      s.start = 0;
+  buttons[0].onclick = function() {
+    if (!ready[i]) return;
+
+    const s = {...states[i]};
+
+    if (s.startedAt) {
+      s.total = elapsed(s);
+      s.startedAt = 0;
     } else {
-      s.start = Date.now();
+      s.startedAt = Date.now();
     }
-    save();
+
+    states[i] = s;
+    draw();
+    save(s);
   };
 
-  b[1].onclick = function() {
-    s = {total: 0, start: 0};
-    save();
+  buttons[1].onclick = function() {
+    if (!ready[i]) return;
+
+    const s = {
+      total: 0,
+      startedAt: 0
+    };
+
+    states[i] = s;
+    draw();
+    save(s);
   };
 
-  setInterval(function() {
-    if (s.start) draw();
-  }, 100);
+  onValue(ref(db, "stopwatches/" + i), snapshot => {
+    const data = snapshot.val();
 
-  draw();
+    if (data === null) {
+      states[i] = {
+        total: 0,
+        startedAt: 0
+      };
+      save(states[i]);
+    } else {
+      states[i] = data;
+    }
+
+    ready[i] = true;
+    buttons.forEach(button => button.disabled = false);
+    draw();
+
+  }, error => {
+    console.error(error);
+    alert("Database connection failed. Please check Firebase Rules.");
+  });
+
+  setInterval(draw, 100);
 }
 
-make(1, 'STUDY');
-make(2, 'BREAK');
-make(3, 'MISCELLANEOUS');
-</script>
+names.forEach((name, index) => {
+  make(index + 1, name);
+});
 
+</script>
 </body>
 </html>
