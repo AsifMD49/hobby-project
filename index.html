@@ -1,205 +1,204 @@
+  <!doctype html>
+  <html lang="en">
+  <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Three Stopwatches</title>
 
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Three Stopwatches</title>
 
-<style>
-body {
-  margin: 0;
-  padding: 16px;
-  background: #000;
-  color: #fff;
-  font-family: -apple-system, sans-serif;
-  text-align: center;
-}
-
-.timer {
-  padding: 20px 0;
-  border-bottom: 1px solid #fff;
-}
-
-h2 {
-  margin: 0 0 15px;
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: 3px;
-}
-
-p {
-  margin: 0 0 12px;
-  font-size: 40px;
-  font-family: Menlo, monospace;
-}
-
-button {
-  font-size: 18px;
-  width: 120px;
-  padding: 10px;
-  margin: 0 5px;
-  border: 1px solid #fff;
-  border-radius: 0;
-  background: #000;
-  color: #fff;
-  -webkit-appearance: none;
-  touch-action: manipulation;
-}
-
-button.main {
-  background: #fff;
-  color: #000;
-}
-
-button:disabled {
-  opacity: 0.4;
-}
-</style>
-</head>
-
-<body>
-
-<div id="timers"></div>
-
-<script type="module">
-import { initializeApp }
-from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-
-import {
-  getDatabase,
-  ref,
-  onValue,
-  set
-}
-from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyAhz_0ZXQnHRHOQ0ZdFhGKNKC29XfhfU4I",
-  authDomain: "stopwatch-2893d.firebaseapp.com",
-  databaseURL: "https://stopwatch-2893d-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "stopwatch-2893d",
-  storageBucket: "stopwatch-2893d.firebasestorage.app",
-  messagingSenderId: "56847756721",
-  appId: "1:56847756721:web:b89499a7295265b2d7e190"
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
-
-const names = ["STUDY", "BREAK", "MISCELLANEOUS"];
-const states = {};
-const ready = {};
-
-function two(n) {
-  return (n < 10 ? "0" : "") + n;
-}
-
-function elapsed(s) {
-  return s.total + (s.startedAt
-    ? Date.now() - s.startedAt
-    : 0);
-}
-
-function make(i, name) {
-  const box = document.createElement("div");
-  box.className = "timer";
-
-  box.innerHTML = `
-    <h2>${name}</h2>
-    <p>00:00:00.0</p>
-    <button class="main" disabled>Start</button>
-    <button disabled>Reset</button>
-  `;
-
-  document.getElementById("timers").appendChild(box);
-
-  const output = box.querySelector("p");
-  const buttons = box.querySelectorAll("button");
-
-  function draw() {
-    if (!ready[i]) return;
-
-    const s = states[i];
-    const t = Math.floor(elapsed(s) / 100);
-
-    output.textContent =
-      two(Math.floor(t / 36000)) + ":" +
-      two(Math.floor(t / 600) % 60) + ":" +
-      two(Math.floor(t / 10) % 60) + "." +
-      (t % 10);
-
-    buttons[0].textContent =
-      s.startedAt ? "Pause" : "Start";
+  <style>
+  body {
+    margin: 0;
+    padding: 16px;
+    background: #000;
+    color: #fff;
+    font-family: -apple-system, sans-serif;
+    text-align: center;
   }
 
-  function save(next) {
-    set(ref(db, "stopwatches/" + i), next)
-      .catch(error => {
-        alert("Could not save stopwatch. Check your internet connection and database rules.");
-        console.error(error);
-      });
+  .timer {
+    padding: 20px 0;
+    border-bottom: 1px solid #fff;
   }
 
-  buttons[0].onclick = function() {
-    if (!ready[i]) return;
+  h2 {
+    margin: 0 0 15px;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 3px;
+  }
 
-    const s = {...states[i]};
+  p {
+    margin: 0 0 12px;
+    font-size: 40px;
+    font-family: Menlo, monospace;
+  }
 
-    if (s.startedAt) {
-      s.total = elapsed(s);
-      s.startedAt = 0;
-    } else {
-      s.startedAt = Date.now();
+  button {
+    font-size: 18px;
+    width: 120px;
+    padding: 10px;
+    margin: 0 5px;
+    border: 1px solid #fff;
+    border-radius: 0;
+    background: #000;
+    color: #fff;
+    -webkit-appearance: none;
+    touch-action: manipulation;
+  }
+
+  button.main {
+    background: #fff;
+    color: #000;
+  }
+
+  button:disabled {
+    opacity: 0.4;
+  }
+  </style>
+  </head>
+
+  <body>
+
+  <div id="timers"></div>
+
+  <script type="module">
+  import { initializeApp }
+  from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+  import {
+    getDatabase,
+    ref,
+    onValue,
+    set
+  }
+  from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+  const firebaseConfig = {
+    authDomain: "stopwatch-2893d.firebaseapp.com",
+    databaseURL: "https://stopwatch-2893d-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "stopwatch-2893d",
+    storageBucket: "stopwatch-2893d.firebasestorage.app",
+    messagingSenderId: "56847756721",
+    appId: "1:56847756721:web:b89499a7295265b2d7e190"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  const names = ["STUDY", "BREAK", "MISCELLANEOUS"];
+  const states = {};
+  const ready = {};
+
+  function two(n) {
+    return (n < 10 ? "0" : "") + n;
+  }
+
+  function elapsed(s) {
+    return s.total + (s.startedAt
+      ? Date.now() - s.startedAt
+      : 0);
+  }
+
+  function make(i, name) {
+    const box = document.createElement("div");
+    box.className = "timer";
+
+    box.innerHTML = `
+      <h2>${name}</h2>
+      <p>00:00:00.0</p>
+      <button class="main" disabled>Start</button>
+      <button disabled>Reset</button>
+    `;
+
+    document.getElementById("timers").appendChild(box);
+
+    const output = box.querySelector("p");
+    const buttons = box.querySelectorAll("button");
+
+    function draw() {
+      if (!ready[i]) return;
+
+      const s = states[i];
+      const t = Math.floor(elapsed(s) / 100);
+
+      output.textContent =
+        two(Math.floor(t / 36000)) + ":" +
+        two(Math.floor(t / 600) % 60) + ":" +
+        two(Math.floor(t / 10) % 60) + "." +
+        (t % 10);
+
+      buttons[0].textContent =
+        s.startedAt ? "Pause" : "Start";
     }
 
-    states[i] = s;
-    draw();
-    save(s);
-  };
+    function save(next) {
+      set(ref(db, "stopwatches/" + i), next)
+        .catch(error => {
+          alert("Could not save stopwatch. Check your internet connection and database rules.");
+          console.error(error);
+        });
+    }
 
-  buttons[1].onclick = function() {
-    if (!ready[i]) return;
+    buttons[0].onclick = function() {
+      if (!ready[i]) return;
 
-    const s = {
-      total: 0,
-      startedAt: 0
+      const s = {...states[i]};
+
+      if (s.startedAt) {
+        s.total = elapsed(s);
+        s.startedAt = 0;
+      } else {
+        s.startedAt = Date.now();
+      }
+
+      states[i] = s;
+      draw();
+      save(s);
     };
 
-    states[i] = s;
-    draw();
-    save(s);
-  };
+    buttons[1].onclick = function() {
+      if (!ready[i]) return;
 
-  onValue(ref(db, "stopwatches/" + i), snapshot => {
-    const data = snapshot.val();
-
-    if (data === null) {
-      states[i] = {
+      const s = {
         total: 0,
         startedAt: 0
       };
-      save(states[i]);
-    } else {
-      states[i] = data;
-    }
 
-    ready[i] = true;
-    buttons.forEach(button => button.disabled = false);
-    draw();
+      states[i] = s;
+      draw();
+      save(s);
+    };
 
-  }, error => {
-    console.error(error);
-    alert("Database connection failed. Please check Firebase Rules.");
+    onValue(ref(db, "stopwatches/" + i), snapshot => {
+      const data = snapshot.val();
+
+      if (data === null) {
+        states[i] = {
+          total: 0,
+          startedAt: 0
+        };
+        save(states[i]);
+      } else {
+        states[i] = data;
+      }
+
+      ready[i] = true;
+      buttons.forEach(button => button.disabled = false);
+      draw();
+
+    }, error => {
+      console.error(error);
+      alert("Database connection failed. Please check Firebase Rules.");
+    });
+
+    setInterval(draw, 100);
+  }
+
+  names.forEach((name, index) => {
+    make(index + 1, name);
   });
 
-  setInterval(draw, 100);
-}
-
-names.forEach((name, index) => {
-  make(index + 1, name);
-});
-
-</script>
-</body>
-</html>
+  </script>
+  </body>
+  </html>
