@@ -1,161 +1,43 @@
-
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Three Stopwatches</title>
-
+<title>Three stopwatches</title>
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  padding: 16px;
-  background: #000;
-  color: #fff;
-  font-family: -apple-system, sans-serif;
-  text-align: center;
-}
-
-.stopwatch {
-  padding: 24px 0;
-  border-bottom: 1px solid #444;
-}
-
-.name {
-  width: 90%;
-  max-width: 320px;
-  margin-bottom: 16px;
-  padding: 8px;
-  border: none;
-  border-bottom: 1px solid #777;
-  outline: none;
-  background: #000;
-  color: #fff;
-  text-align: center;
-  font-size: 20px;
-}
-
-.name:focus {
-  border-bottom-color: #fff;
-}
-
-.timer {
-  margin: 0 0 16px;
-  font-size: 38px;
-  font-family: Menlo, monospace;
-}
-
-button {
-  font-size: 17px;
-  width: 115px;
-  padding: 10px;
-  margin: 0 5px;
-  border: 1px solid #fff;
-  border-radius: 0;
-  background: #000;
-  color: #fff;
-  touch-action: manipulation;
-}
-
-button.main {
-  background: #fff;
-  color: #000;
-}
+body{margin:0;padding:16px;background:#000;color:#fff;font-family:-apple-system,sans-serif;text-align:center}
+div{padding:20px 0;border-bottom:1px solid #fff}
+p{margin:0 0 12px;font-size:40px;font-family:Menlo,monospace}
+button{font-size:18px;width:120px;padding:10px;margin:0 5px;border:1px solid #fff;border-radius:0;background:#000;color:#fff;-webkit-appearance:none;touch-action:manipulation}
+button.main{background:#fff;color:#000}
 </style>
 </head>
-
 <body>
-
 <script>
-function two(n) {
-  return (n < 10 ? '0' : '') + n;
-}
-
-function make(i) {
-  var key = 'sw' + i;
-
-  var s = {total: 0, start: 0};
-  var savedName = 'Stopwatch ' + i;
-
-  try {
-    s = JSON.parse(localStorage.getItem(key)) || s;
-    savedName = localStorage.getItem('swname' + i) || savedName;
-  } catch(e) {}
-
-  var box = document.createElement('div');
-  box.className = 'stopwatch';
-
-  box.innerHTML =
-    '<input class="name" type="text" maxlength="30">' +
-    '<p class="timer"></p>' +
-    '<button class="main"></button>' +
-    '<button>Reset</button>';
-
+function two(n){return (n<10?'0':'')+n}
+function make(i){
+  var key='sw'+i, s={total:0,start:0};
+  try{s=JSON.parse(localStorage.getItem(key))||s}catch(e){}
+  var box=document.createElement('div');
+  box.innerHTML='<p></p><button class="main"></button><button>Reset</button>';
   document.body.appendChild(box);
-
-  var name = box.querySelector('.name');
-  var out = box.querySelector('.timer');
-  var b = box.querySelectorAll('button');
-
-  name.value = savedName;
-
-  name.onchange = function() {
-    try {
-      localStorage.setItem('swname' + i, name.value);
-    } catch(e) {}
-  };
-
-  function elapsed() {
-    return s.total + (s.start ? Date.now() - s.start : 0);
+  var out=box.querySelector('p'), b=box.querySelectorAll('button');
+  function elapsed(){return s.total+(s.start?Date.now()-s.start:0)}
+  function draw(){
+    var t=Math.floor(elapsed()/100);
+    out.textContent=two(Math.floor(t/36000))+':'+two(Math.floor(t/600)%60)+':'+two(Math.floor(t/10)%60)+'.'+t%10;
+    b[0].textContent=s.start?'Pause':'Start';
   }
-
-  function draw() {
-    var t = Math.floor(elapsed() / 100);
-
-    out.textContent =
-      two(Math.floor(t / 36000)) + ':' +
-      two(Math.floor(t / 600) % 60) + ':' +
-      two(Math.floor(t / 10) % 60) + '.' +
-      t % 10;
-
-    b[0].textContent = s.start ? 'Pause' : 'Start';
-  }
-
-  function save() {
-    try {
-      localStorage.setItem(key, JSON.stringify(s));
-    } catch(e) {}
-    draw();
-  }
-
-  b[0].onclick = function() {
-    if (s.start) {
-      s.total = elapsed();
-      s.start = 0;
-    } else {
-      s.start = Date.now();
-    }
+  function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch(e){}draw()}
+  b[0].onclick=function(){
+    if(s.start){s.total=elapsed();s.start=0}else{s.start=Date.now()}
     save();
   };
-
-  b[1].onclick = function() {
-    s = {total: 0, start: 0};
-    save();
-  };
-
-  setInterval(function() {
-    if (s.start) draw();
-  }, 100);
-
+  b[1].onclick=function(){s={total:0,start:0};save()};
+  setInterval(function(){if(s.start)draw()},100);
   draw();
 }
-
-for (var i = 1; i <= 3; i++) {
-  make(i);
-}
+for(var i=1;i<=3;i++)make(i);
 </script>
-
 </body>
 </html>
